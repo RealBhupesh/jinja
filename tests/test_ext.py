@@ -450,10 +450,33 @@ class TestInternationalization:
         assert list(
             babel_extract(source, ("gettext", "ngettext", "_"), ["trans", ":"], {})
         ) == [
-            (3, "gettext", "Hello World", ["first"]),
-            (4, "gettext", "Hello World", ["second"]),
-            (6, "ngettext", ("%(users)s user", "%(users)s users", None), ["third"]),
+            (3, "gettext", "Hello World", ["trans first"]),
+            (4, "gettext", "Hello World", ["trans second"]),
+            (
+                6,
+                "ngettext",
+                ("%(users)s user", "%(users)s users", None),
+                [": third"],
+            ),
         ]
+
+    @pytest.mark.parametrize(
+        ("strip", "expected"), [(False, "trans first"), (True, "first")]
+    )
+    def test_comment_extract_strip_tags(self, strip, expected):
+        babel_extract = pytest.importorskip("babel.messages.extract")
+        source = BytesIO(b"{# trans first #}\n{{ gettext('Hello World') }}")
+        result = list(
+            babel_extract.extract(
+                "jinja2.ext.babel_extract",
+                source,
+                {"gettext": None},
+                ["trans"],
+                {},
+                strip_comment_tags=strip,
+            )
+        )
+        assert result == [(2, "Hello World", [expected], None)]
 
     def test_extract_context(self):
         from jinja2.ext import babel_extract

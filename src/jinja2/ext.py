@@ -731,11 +731,12 @@ class _CommentFinder:
             ):
                 if token_type in ("comment", "linecomment"):
                     try:
-                        prefix, comment = token_value.split(None, 1)
+                        prefix, _ = token_value.split(None, 1)
                     except ValueError:
                         continue
                     if prefix in self.comment_tags:
-                        return [comment.rstrip()]
+                        # Keep the tag; Babel strips it if requested.
+                        return [token_value.strip()]
             return []
         finally:
             self.offset = offset
